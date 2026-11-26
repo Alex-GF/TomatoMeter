@@ -45,8 +45,11 @@ Basic knowledge of web applications and REST APIs is enough. No prior experience
 
 ### Get the code
 
+> [!WARNING]
+> Make sure to clone the `icsoc2026-tutorial` branch instead of the default branch. This branch contains the specific version of TomatoMeter required for the tutorial.
+
 ```bash
-git clone https://github.com/SCORELabUS/TomatoMeter.git
+git clone -b icsoc2026-tutorial https://github.com/Alex-GF/TomatoMeter.git
 ```
 
 ```bash
