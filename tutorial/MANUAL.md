@@ -65,7 +65,7 @@ Then: [Wrap-up](#wrap-up) · [Troubleshooting](#troubleshooting)
 ### 0.2 Get the code and start the lab
 
 ```bash
-git clone https://github.com/SCORELabUS/TomatoMeter.git
+git clone -b tutorial https://github.com/Alex-GF/TomatoMeter.git
 ```
 
 ```bash
@@ -380,7 +380,7 @@ Click **Publish to SPHERE**, fill in the dialog and click **Publish**:
 | Type | **New pricing** |
 | Organization | `tomato_demo PERSONAL` |
 | Pricing name | `TomatoMeter` |
-| Visibility | **Public**. SPACE can only synchronize public versions. |
+| Visibility | **Public**. This lets SPACE synchronize without a SPHERE API key. |
 
 SPHERE opens the page of your pricing, version **1.0.0**.
 
@@ -446,16 +446,17 @@ Open SPACE at <http://localhost:5403> and log in as `tomato_demo` / `tomato-demo
 
 ### 2.2 Link the TomatoMeter service to SPHERE
 
-Go to **Services Management**, click **Add Service** and fill in the dialog:
+Go to **Services**, click **Add service** and fill in the dialog:
 
 | Field | Value |
 |---|---|
 | Pricing source | **Link to SPHERE** |
-| SPHERE permanent link | Paste the link from step 1.6, then click **Check pricing and versions**. SPACE finds *TomatoMeter · 1 public versions*. |
-| Synchronization policy | **All last version**: every contract always follows the latest published version. |
+| SPHERE permanent link | Paste the link from step 1.6, then click **Check pricing**. SPACE shows *TomatoMeter* and *1 accessible version*. |
+| Which version should SPACE use? | **Latest accessible version** |
+| Which contracts should use it? | **All contracts** so the demo user also receives future updates. |
 | Check for new versions | **Every minute** |
 
-Click **Link service**, then open the new **tomatometer** service.
+Check that **Target pricing version** is **1.0.0**, click **Link service**, then open the new **tomatometer** service.
 
 **✅ Check**
 
@@ -464,11 +465,11 @@ Click **Link service**, then open the new **tomatometer** service.
 <details>
 <summary>📸 Screenshots</summary>
 
-**Services Management**
+**Services**
 
-![Services Management](manual/images/14-space-services.jpg)
+![Services](manual/images/14-space-services.jpg)
 
-**The Add Service dialog**
+**The Add service dialog**
 
 ![Link the service to SPHERE](manual/images/15-space-link-sphere.jpg)
 
@@ -480,7 +481,7 @@ Click **Link service**, then open the new **tomatometer** service.
 
 ### 2.3 Give TomatoMeter access to SPACE
 
-1. Go to **API Keys** and copy the organization key with the copy button.
+1. Open **API keys** in the sidebar. Under **Organization keys**, click the copy icon beside the masked **All** key. This key grants full access to the local lab organization.
 2. Open `tutorial/tomatometer/.env` in your editor and paste it:
 
    ```dotenv
@@ -1001,7 +1002,7 @@ If you ran more than 5 pomodoros while on ADVANCED, the timer stays locked: that
 
 </details>
 
-In SPACE, the **tomatometer** service now applies **v1.1.0**, and its *Latest synchronization* section shows the contracts it migrated.
+In SPACE, open **Services** and select **tomatometer**. Under **SPHERE synchronization**, check that **Applied version** is **v1.1.0** and **Last completed migration** shows **1 updated · 0 plans replaced**. Under **Contracts by pricing version**, the demo contract now counts toward **v1.1.0**.
 
 <details>
 <summary>📸 What you should see</summary>

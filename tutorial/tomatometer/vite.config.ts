@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // Prepare the SDK before F1 adds its first runtime import, avoiding a mid-exercise reload.
+  optimizeDeps: { include: ['space-react-client'] },
   publicDir: 'public',
   server: {
     host: true,

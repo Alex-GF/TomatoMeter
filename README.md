@@ -46,10 +46,10 @@ Basic knowledge of web applications and REST APIs is enough. No prior experience
 ### Get the code
 
 > [!WARNING]
-> Make sure to clone the `icsoc2026-tutorial` branch instead of the default branch. This branch contains the specific version of TomatoMeter required for the tutorial.
+> Make sure to clone the `tutorial` branch instead of the default branch. This branch contains the specific version of TomatoMeter required for the tutorial.
 
 ```bash
-git clone -b icsoc2026-tutorial https://github.com/Alex-GF/TomatoMeter.git
+git clone -b tutorial https://github.com/Alex-GF/TomatoMeter.git
 ```
 
 ```bash
@@ -236,7 +236,7 @@ The lab is a single Docker Compose project on a private network, started by [scr
 | Application | Containers | Image |
 |-------------|------------|-------|
 | SPHERE | `sphere-server`, `sphere-client`, `sphere-mongodb`, `sphere-redis`, `sphere-nginx` | `ghcr.io/scorelabus/sphere-{api,client}:2.6.0` |
-| SPACE | `space-server`, `space-client`, `space-mongodb`, `space-redis`, `space-nginx`, `space-sphere-link` | `ghcr.io/scorelabus/space-{api,client}:1.7.1` |
+| SPACE | `space-server`, `space-client`, `space-mongodb`, `space-redis`, `space-nginx`, `space-sphere-link` | `ghcr.io/scorelabus/space-{api,client}:1.11.0` |
 | TomatoMeter (demo) | `tomatometer-server`, `tomatometer-client`, `tomatometer-nginx` | Built from [demo/](demo) |
 | TomatoMeter (tutorial) | `tomatometer` (Vite + API in watch mode) | [tutorial/tomatometer](tutorial/tomatometer), mounted from your disk |
 
