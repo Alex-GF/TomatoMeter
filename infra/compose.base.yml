@@ -13,7 +13,7 @@ services:
     image: redis:7.4.2
     networks: [lab]
   sphere-server:
-    image: ghcr.io/scorelabus/sphere-api:${SPHERE_VERSION:-2.6.0}
+    image: ghcr.io/scorelabus/sphere-api:${SPHERE_VERSION:-2.19.2}
     environment:
       ENVIRONMENT: lab
       DATABASE_TECHNOLOGY: mongoDB
@@ -44,7 +44,7 @@ services:
       retries: 30
     networks: [lab]
   sphere-client:
-    image: ghcr.io/scorelabus/sphere-client:${SPHERE_VERSION:-2.6.0}
+    image: ghcr.io/scorelabus/sphere-client:${SPHERE_VERSION:-2.19.2}
     networks: [lab]
   sphere-nginx:
     image: nginx:1.27.3-alpine
