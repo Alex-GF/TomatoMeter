@@ -180,6 +180,8 @@ Copy the YAML below (open the block, then use the copy button at its top right) 
 | **3 plans** | `basic` ($0), `advanced` ($3.99), `premium` ($9.99), with no features assigned yet |
 | **2 add-ons** | `extraTimers` (+5 timers/day per unit, up to 10 units) and `exportAsJson` (premium only) |
 
+SPACE infers the evaluation expressions for these Boolean features from the pricing, including any linked usage limits. Write an expression only when access depends on additional conditions.
+
 <details>
 <summary><b>📄 TomatoMeter pricing YAML</b> (click to expand and copy)</summary>
 
@@ -194,56 +196,47 @@ features:
     description: Start pomodoro timers
     valueType: BOOLEAN
     defaultValue: true
-    expression: pricingContext['features']['pomodoroTimer'] && subscriptionContext['maxPomodoroTimers'] < pricingContext['usageLimits']['maxPomodoroTimers']
     type: DOMAIN
   soundNotifications:
     description: Ring a sound every time a timer finishes or is stopped
     valueType: BOOLEAN
     defaultValue: true
-    expression: pricingContext['features']['soundNotifications']
     type: AUTOMATION
     automationType: TRACKING
   basicAnalytics:
     description: Weekly productivity analytics, such as the Tomato Score
     valueType: BOOLEAN
     defaultValue: true
-    expression: pricingContext['features']['basicAnalytics']
     type: INFORMATION
   motivationalQuotes:
     description: Show a motivational quote above the timer
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['motivationalQuotes']
     type: DOMAIN
   dailySummary:
     description: Overview of completed pomodoros by day over the last month
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['dailySummary']
     type: INFORMATION
   darkMode:
     description: A dark color scheme for low-light environments
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['darkMode']
     type: DOMAIN
   customPomodoroDuration:
     description: Custom durations for pomodoros and breaks
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['customPomodoroDuration']
     type: DOMAIN
   advancedAnalytics:
     description: Productivity trends, pomodoro streaks and more
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['advancedAnalytics']
     type: INFORMATION
   exportDataToJson:
     description: Export pomodoro data as JSON
     valueType: BOOLEAN
     defaultValue: false
-    expression: pricingContext['features']['exportDataToJson']
     type: DOMAIN
 usageLimits:
   maxPomodoroTimers:
@@ -389,6 +382,8 @@ Click **Publish to SPHERE**, fill in the dialog and click **Publish**:
 | Pricing name | `TomatoMeter` |
 | Visibility | **Public**. This lets SPACE synchronize without a SPHERE API key. |
 
+SPHERE 2.19.2 flags the nine omitted expressions under **Enforceability**. For this lab, check that the other validations pass and click **Publish anyway**. SPACE 1.11.0 infers these expressions.
+
 Wait for **Saved in SPHERE**, then click **Open pricing** to view version **1.0.0**.
 
 <details>
@@ -397,6 +392,10 @@ Wait for **Saved in SPHERE**, then click **Open pricing** to view version **1.0.
 **The publish dialog**
 
 ![Publish the pricing](manual/images/09c-sphere-publish-dialog.jpg)
+
+**The enforceability warning for the nine inferred expressions**
+
+![Review the checks and click Publish anyway](manual/images/09d-sphere-enforceability.jpg)
 
 **The published pricing in SPHERE**
 
@@ -999,7 +998,7 @@ Click **Publish to SPHERE**. The dialog selects **New version** of TomatoMeter. 
 
 </details>
 
-Wait for **Saved in SPHERE**. You can click **Open pricing** to check that both versions are listed.
+As in step 1.5, click **Publish anyway** for the same nine missing expressions. Wait for **Saved in SPHERE**. You can click **Open pricing** to check that both versions are listed.
 
 ### 4.4 Watch TomatoMeter
 
