@@ -94,8 +94,8 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   // F3 · React to pricing changes
   useEffect(() => {
     const onPricingActivated = () => void refresh();
-    spaceClient.on('pricing_actived', onPricingActivated);
-    return () => spaceClient.off('pricing_actived', onPricingActivated);
+    spaceClient.on('pricing_activated', onPricingActivated);
+    return () => spaceClient.off('pricing_activated', onPricingActivated);
   }, [spaceClient, refresh]);
 
   return (

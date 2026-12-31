@@ -39,11 +39,11 @@ importers:
         specifier: ^5.3.0
         version: 5.5.0(react@18.3.1)
       space-node-client:
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: 0.5.0
+        version: 0.5.0
       space-react-client:
-        specifier: ^0.3.3
-        version: 0.3.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 0.5.1
+        version: 0.5.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
       '@eslint/js':
         specifier: ^9.11.1
@@ -1189,6 +1189,7 @@ packages:
   eslint@9.28.0:
     resolution: {integrity: sha512-ocgh41VhRlf9+fVpe7QKzwLj9c92fDiqOj8Y3Sd4/ZmVA4Btx4PlUYPq4pp9JDyupkf1upbEXecxL2mwNV7jPQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'
@@ -1339,6 +1340,7 @@ packages:
 
   glob@10.4.5:
     resolution: {integrity: sha512-7Bv8RF0k6xjo7d4A/PxYLbUCfb6c+Vpd2/mB2yRDlew7Jb5hEXiCD9ibfO7wpk8i4sevK6DFny9h7EYbM3/sHg==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
   globals@11.12.0:
@@ -1447,6 +1449,12 @@ packages:
   jiti@1.21.7:
     resolution: {integrity: sha512-/imKNG4EbWNrVjoNC/1H5/9GFy+tqjGBHCaSsN+P2RnPqjsLmv6UD3Ej+Kj8nBWaRAwyk7kK5ZUc+OEatnTR3A==}
     hasBin: true
+
+  jose@5.10.0:
+    resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -1935,12 +1943,12 @@ packages:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
 
-  space-node-client@0.3.0:
-    resolution: {integrity: sha512-13FsdrANVB6zuzuIJYrElCCEYWwSOwfKtu86haHXg+nKSuvl4OTnmSNmh8l3s+XGQKQWspLQd+s6n0LJ2XMTjw==}
+  space-node-client@0.5.0:
+    resolution: {integrity: sha512-mThVV65lpHExxgYPAUaYdRdSaCEk9c7fLVZTi/gBZWTTjcPVPvJxlYAXlQn5gSne3OuL59mmE3qFhEy7iUeJeg==}
     engines: {node: '>=16.0.0'}
 
-  space-react-client@0.3.3:
-    resolution: {integrity: sha512-XsafMQZsAs4jkGw+8oRWn3V0Sv3elA7VPlxeFwi7RqHPTIUqMIxvfkvX1k5K+O2VxzjMCj+MiLcza8ZDlEHpzg==}
+  space-react-client@0.5.1:
+    resolution: {integrity: sha512-VspO6YlUwUMvquUOE8SuBYhfffHDPAYv/+uvqoiAVqAAUF0i5GxUaE0eKeOKfOktMgUocZ9ReuPSRLRGtFgeyg==}
     peerDependencies:
       react: ^18.3.1
       react-dom: ^18.3.1
@@ -3475,6 +3483,10 @@ snapshots:
 
   jiti@1.21.7: {}
 
+  jose@5.10.0: {}
+
+  jose@6.3.1: {}
+
   js-tokens@4.0.0: {}
 
   js-yaml@4.1.0:
@@ -3908,10 +3920,11 @@ snapshots:
 
   source-map-js@1.2.1: {}
 
-  space-node-client@0.3.0:
+  space-node-client@0.5.0:
     dependencies:
       axios: 1.9.0
       form-data: 4.0.2
+      jose: 5.10.0
       redis: 5.5.6
       socket.io-client: 4.8.1
     transitivePeerDependencies:
@@ -3920,9 +3933,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  space-react-client@0.3.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  space-react-client@0.5.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       axios: 1.9.0
+      jose: 6.3.1
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       socket.io-client: 4.8.1

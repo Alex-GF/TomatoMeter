@@ -1,7 +1,5 @@
-import type { SpaceClient } from 'space-react-client';
-
 type Options<T> = {
-  client: Pick<SpaceClient, 'on' | 'off'>;
+  updates: EventTarget;
   browserWindow: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   browserDocument: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>;
   read: () => Promise<T>;
@@ -10,7 +8,7 @@ type Options<T> = {
 };
 
 // Events are notifications to re-read SPACE, never instructions to change a contract.
-export function synchronizeSubscription<T>({ client, browserWindow, browserDocument, read, apply, onError }: Options<T>) {
+export function synchronizeSubscription<T>({ updates, browserWindow, browserDocument, read, apply, onError }: Options<T>) {
   let disposed = false;
   let running = false;
   let requested = false;
@@ -35,18 +33,13 @@ export function synchronizeSubscription<T>({ client, browserWindow, browserDocum
       running = false;
     }
   };
-  const onPricing = (data: { serviceName?: string }) => {
-    if (data?.serviceName?.toLowerCase() === 'tomatometer') void refresh();
-  };
-  const onReconnect = () => { void refresh(); };
+  const requestRefresh = () => { void refresh(); };
   const onVisible = () => {
     if (browserDocument.visibilityState === 'visible') void refresh();
   };
 
-  client.on('pricing_actived', onPricing);
-  client.on('pricing_created', onPricing);
-  client.on('pricing_archived', onPricing);
-  client.on('synchronized', onReconnect);
+  updates.addEventListener('message', requestRefresh);
+  updates.addEventListener('open', requestRefresh);
   browserWindow.addEventListener('focus', onVisible);
   browserWindow.addEventListener('online', onVisible);
   browserDocument.addEventListener('visibilitychange', onVisible);
@@ -54,10 +47,8 @@ export function synchronizeSubscription<T>({ client, browserWindow, browserDocum
 
   return () => {
     disposed = true;
-    client.off('pricing_actived', onPricing);
-    client.off('pricing_created', onPricing);
-    client.off('pricing_archived', onPricing);
-    client.off('synchronized', onReconnect);
+    updates.removeEventListener('message', requestRefresh);
+    updates.removeEventListener('open', requestRefresh);
     browserWindow.removeEventListener('focus', onVisible);
     browserWindow.removeEventListener('online', onVisible);
     browserDocument.removeEventListener('visibilitychange', onVisible);

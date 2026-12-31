@@ -163,11 +163,11 @@ The figure follows a running example: John, a stakeholder, changes the Basic pla
 3. **Sync worker.** The `TomatoMeter` service in SPACE is *linked* to that permanent link instead of holding an uploaded pricing. A sync worker periodically polls the manifest (every minute in this lab; the SPACE default is five minutes) and selects the target version according to the synchronization policy. The lab uses `all_last`, which targets the latest published version.
 4. **Snapshot import.** When a new target appears, SPACE downloads its YAML, checks that it matches the hash in the manifest, validates it, and stores it as an immutable version of the service.
 5. **Contract migration.** SPACE migrates the active contracts to `v1.2`. It keeps their plan, add-ons, billing dates and usage whenever they are still valid, and it falls back to the cheapest valid plan otherwise. If any contract cannot be migrated, none is, and every migration is recorded in the contract history.
-6. **Event service.** SPACE invalidates its cached pricings, contracts and feature evaluations, then broadcasts a *pricing activated* event over WebSockets.
+6. **Event service.** SPACE invalidates its cached pricings, contracts and feature evaluations, then sends `PRICING_CREATED` followed by `PRICING_ACTIVATED` to authenticated subscribers in the service’s organization. The SDK handles the deprecated activation alias automatically.
 
 **Adaptation (TomatoMeter)**
 
-7. **Frontend and backend.** Both sides of TomatoMeter listen to these events through the SPACE SDKs. The frontend re-renders its components (the Daily summary unlocks and the counter now reads *3 of 5 pomodoros used*). The backend enforces the new business rules (`limit: 5 pomodoros / day`, `daily summary: enabled`).
+7. **Frontend and backend.** The demo backend listens for activation through the Node.js SDK. It sends a refresh signal to each browser tab, which requests the updated subscription and pricing token. The frontend re-renders its components (the Daily summary unlocks and the counter now reads *3 of 5 pomodoros used*). The backend enforces the new business rules (`limit: 5 pomodoros / day`, `daily summary: enabled`).
 
 > [!NOTE]
 > Linking SPACE to SPHERE is a one-time configuration. From then on, SPHERE is the only source of truth: SPACE rejects manual uploads to a linked service, so every pricing change is made in SPHERE.
@@ -235,10 +235,12 @@ The lab is a single Docker Compose project on a private network, started by [scr
 
 | Application | Containers | Image |
 |-------------|------------|-------|
-| SPHERE | `sphere-server`, `sphere-client`, `sphere-mongodb`, `sphere-redis`, `sphere-nginx` | `ghcr.io/scorelabus/sphere-{api,client}:2.19.2` |
-| SPACE | `space-server`, `space-client`, `space-mongodb`, `space-redis`, `space-nginx`, `space-sphere-link` | `ghcr.io/scorelabus/space-{api,client}:1.11.0` |
+| SPHERE | `sphere-server`, `sphere-client`, `sphere-mongodb`, `sphere-redis`, `sphere-nginx` | `ghcr.io/scorelabus/sphere-{api,client}:2.19.3` |
+| SPACE | `space-server`, `space-client`, `space-mongodb`, `space-redis`, `space-nginx`, `space-sphere-link` | `ghcr.io/scorelabus/space-{api,client}:2.0.0` |
 | TomatoMeter (demo) | `tomatometer-server`, `tomatometer-client`, `tomatometer-nginx` | Built from [demo/](demo) |
 | TomatoMeter (tutorial) | `tomatometer` (Vite + API in watch mode) | [tutorial/tomatometer](tutorial/tomatometer), mounted from your disk |
+
+SPACE 2.0 requires authentication on both the pricing and contract event channels. The lab uses Node.js SDK 0.5.0 and React SDK 0.5.1. In the demo, the backend authenticates and notifies the browser over Server-Sent Events. The browser then reads the current subscription. The tutorial demonstrates direct SDK connections with a disposable lab key. Never put a production organization key in a browser bundle.
 
 SPHERE and SPACE come as public images, so you do not need their repositories. To use other versions, set `SPHERE_VERSION` and `SPACE_VERSION` before starting the lab. SPACE links services to SPHERE with the same permanent links that the SPHERE UI copies (`http://localhost:5402/p/{pricingId}`). Inside the lab, the `space-sphere-link` proxy shares the SPACE container's network and forwards its `localhost:5402` to SPHERE, so those links work from SPACE too.
 

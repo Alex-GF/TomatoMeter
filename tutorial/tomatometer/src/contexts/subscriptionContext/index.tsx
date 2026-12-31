@@ -106,14 +106,14 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   // TODO F3 · React to pricing changes
   //
   // When a new pricing version is published in SPHERE, SPACE imports it, migrates
-  // the contracts and emits a 'pricing_actived' event. Add a useEffect that
-  // subscribes to it with `spaceClient.on('pricing_actived', ...)` and calls
+  // the contracts and emits a 'pricing_activated' event. Add a useEffect that
+  // subscribes to it with `spaceClient.on('pricing_activated', ...)` and calls
   // refresh(). Unsubscribe with `spaceClient.off(...)` in the cleanup function.
   //
   // New to React? You only need to know three things:
   //
   //  · A listener is a function you hand to someone so they call it later. Here
-  //    you hand it to the SPACE client, which calls it on every 'pricing_actived'.
+  //    you hand it to the SPACE client, which calls it on every 'pricing_activated'.
   //
   //  · useEffect(setup, deps) runs `setup` after the component renders. If
   //    `setup` returns a function (the "cleanup"), React calls it before running
@@ -131,7 +131,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   //   useEffect(() => {
   //     // 1. Define the listener: a named function that calls refresh().
   //     //    It needs a name because off() must receive the same function as on().
-  //     // 2. Start listening:  spaceClient.on('pricing_actived', <your listener>);
+  //     // 2. Start listening:  spaceClient.on('pricing_activated', <your listener>);
   //     // 3. Return the cleanup that stops listening with spaceClient.off(...).
   //   }, [/* 4. Everything the effect uses from the component: spaceClient, refresh */]);
   // ---------------------------------------------------------------------------

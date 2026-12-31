@@ -18,8 +18,8 @@ export default function App() {
 
   const spaceConfig: SpaceConfiguration = {
     url: import.meta.env.VITE_SPACE_URL || 'http://localhost:5403',
-    apiKey: import.meta.env.VITE_SPACE_API_KEY || 'your-api-key',
-    allowConnectionWithSpace: true,
+    apiKey: '',
+    allowConnectionWithSpace: false,
   };
 
   useEffect(() => {

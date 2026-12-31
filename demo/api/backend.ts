@@ -1,3 +1,4 @@
+import { pricingUpdates } from './utils/pricingUpdates';
 import express from 'express';
 import healthRoutes from './routes/health';
 import pricingRoutes from './routes/pricing';
@@ -26,6 +27,7 @@ app.use((req, res, next) => {
   runWithUser(userId, () => next());
 });
 
+app.get('/api/pricing-updates', pricingUpdates);
 app.use(featureChecker);
 
 // Modular routes

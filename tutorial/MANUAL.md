@@ -340,7 +340,7 @@ From now on, you make every change in the **Visual** editor. Click **Visual** at
 **✅ Check**
 
 - [ ] The table matches the two tables above, and there is no orange dot next to *Visual*.
-- [ ] Scroll down to the two add-ons. In **Code**, check that `exportAsJson.availableFor` lists only `premium` and that `extraTimers.subscriptionConstraints.maxQuantity` is 10. In SPHERE 2.19.2 the add-on card can show all three plans even when the YAML restricts export to PREMIUM. After publication you can verify the restriction in SPACE.
+- [ ] Scroll down to the two add-ons. In **Code**, check that `exportAsJson.availableFor` lists only `premium` and that `extraTimers.subscriptionConstraints.maxQuantity` is 10. In SPHERE 2.19.3 the add-on card can show all three plans even when the YAML restricts export to PREMIUM. After publication you can verify the restriction in SPACE.
 
 The plan features and daily limits match the [checkpoint file](../demo/api/resources/TomatoMeter.yml). The exercises below use no add-ons.
 
@@ -382,7 +382,7 @@ Click **Publish to SPHERE**, fill in the dialog and click **Publish**:
 | Pricing name | `TomatoMeter` |
 | Visibility | **Public**. This lets SPACE synchronize without a SPHERE API key. |
 
-SPHERE 2.19.2 flags the nine omitted expressions under **Enforceability**. For this lab, check that the other validations pass and click **Publish anyway**. SPACE 1.11.0 infers these expressions.
+SPHERE recognizes the nine Boolean expressions that SPACE can infer. If you see an enforceability warning, review the reported feature and its linked usage limits before continuing.
 
 Wait for **Saved in SPHERE**, then click **Open pricing** to view version **1.0.0**.
 
@@ -392,10 +392,6 @@ Wait for **Saved in SPHERE**, then click **Open pricing** to view version **1.0.
 **The publish dialog**
 
 ![Publish the pricing](manual/images/09c-sphere-publish-dialog.jpg)
-
-**The enforceability warning for the nine inferred expressions**
-
-![Review the checks and click Publish anyway](manual/images/09d-sphere-enforceability.jpg)
 
 **The published pricing in SPHERE**
 
@@ -543,7 +539,7 @@ Everything else is already in place: the screens for locked features, the Pricin
 | ☐ | [**B1**](#b1--connect-the-backend-to-space) | [api/space/client.ts](tomatometer/api/space/client.ts) | Connect the backend to SPACE with `space-node-client`. |
 | ☐ | [**F1**](#f1--connect-the-frontend-to-space) | [src/App.tsx](tomatometer/src/App.tsx) | Wrap the app in `<SpaceProvider>` from `space-react-client`. |
 | ☐ | [**F2**](#f2--load-the-users-pricing-token) | [src/contexts/subscriptionContext/index.tsx](tomatometer/src/contexts/subscriptionContext/index.tsx) | Load the user's pricing token with `spaceClient.setUserId(...)`. |
-| ☐ | [**F3**](#f3--react-to-pricing-changes) | [src/contexts/subscriptionContext/index.tsx](tomatometer/src/contexts/subscriptionContext/index.tsx) | Listen to `pricing_actived` and refresh the subscription. |
+| ☐ | [**F3**](#f3--react-to-pricing-changes) | [src/contexts/subscriptionContext/index.tsx](tomatometer/src/contexts/subscriptionContext/index.tsx) | Listen to `pricing_activated` and refresh the subscription. |
 | ☐ | [**B2**](#b2--enforce-the-daily-pomodoro-limit-on-the-server) | [api/routes/pomodoro.ts](tomatometer/api/routes/pomodoro.ts) | Before saving a pomodoro, evaluate `tomatometer-pomodoroTimer` while consuming one `tomatometer-maxPomodoroTimers`; reply 403 if not allowed. |
 | ☐ | [**F4**](#f4--show-the-timer-controls-only-while-pomodoros-are-left) | [src/pages/pomodoro-timer/pomodoro-timer.tsx](tomatometer/src/pages/pomodoro-timer/pomodoro-timer.tsx) | Show the timer controls only while pomodoros are left. |
 | ☐ | [**F5**](#f5--restrict-the-daily-summary-to-advanced-and-premium) | [src/pages/daily-summary/daily-summary.tsx](tomatometer/src/pages/daily-summary/daily-summary.tsx) | Restrict the Daily Summary to ADVANCED and PREMIUM. |
@@ -689,9 +685,9 @@ import { useSpaceClient } from 'space-react-client';
 
 📄 **File:** [`src/contexts/subscriptionContext/index.tsx`](tomatometer/src/contexts/subscriptionContext/index.tsx)
 
-When SPACE activates a new pricing version, it emits a `pricing_actived` event. Add a `useEffect` that:
+Listen for `pricing_activated` when a version becomes active. A new version also produces `pricing_created`, and SPACE emits the deprecated `pricing_actived` alias for older clients. Subscribe only to activation so the browser refreshes once. Add a `useEffect` that:
 
-1. subscribes to it with `spaceClient.on('pricing_actived', …)`,
+1. subscribes to it with `spaceClient.on('pricing_activated', …)`,
 2. calls `refresh()`,
 3. unsubscribes with `spaceClient.off(…)` in its cleanup function.
 
@@ -706,8 +702,8 @@ When SPACE activates a new pricing version, it emits a `pricing_actived` event. 
 
 useEffect(() => {
   const onPricingActivated = () => void refresh();
-  spaceClient.on('pricing_actived', onPricingActivated);
-  return () => spaceClient.off('pricing_actived', onPricingActivated);
+  spaceClient.on('pricing_activated', onPricingActivated);
+  return () => spaceClient.off('pricing_activated', onPricingActivated);
 }, [spaceClient, refresh]);
 ```
 
@@ -998,9 +994,11 @@ Click **Publish to SPHERE**. The dialog selects **New version** of TomatoMeter. 
 
 </details>
 
-As in step 1.5, click **Publish anyway** for the same nine missing expressions. Wait for **Saved in SPHERE**. You can click **Open pricing** to check that both versions are listed.
+Wait for **Saved in SPHERE**. You can click **Open pricing** to check that both versions are listed.
 
 ### 4.4 Watch TomatoMeter
+
+SPACE 2.0 checks the API key on both `/pricings` and `/contracts`. The Node.js SDK (0.5.0) and React SDK (0.5.1) send it automatically. If HTTP requests work but live updates stop, check the key in the tutorial configuration and confirm that it belongs to the organization that owns the service.
 
 Go back to the TomatoMeter tab and **do not reload it**.
 
@@ -1052,7 +1050,7 @@ You closed the whole cycle of **pricing-driven self-adaptation**:
 | **Design** | You, in SPHERE | The pricing became a versioned, public artifact with a permanent link. |
 | **Operation** | SPACE | It follows the link, applies the latest accessible version, migrates the contracts and notifies the apps. |
 | **Enforcement** | SPACE & TomatoMeter | The backend evaluates features and consumes usage in SPACE (B2); the frontend renders from the pricing token (F2, F4, F5), also generated by SPACE. |
-| **Adaptation** | TomatoMeter | On `pricing_actived` it renews the token and re-renders (F3): the new pricing took effect without a code change or a redeploy. |
+| **Adaptation** | TomatoMeter | On `pricing_activated` it renews the token and re-renders (F3): the new pricing took effect without a code change or a redeploy. |
 
 **Keep experimenting:** lower a limit, move `darkMode` to BASIC, or remove a feature from a plan, and publish new versions.
 

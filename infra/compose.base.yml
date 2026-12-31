@@ -13,7 +13,7 @@ services:
     image: redis:7.4.2
     networks: [lab]
   sphere-server:
-    image: ghcr.io/scorelabus/sphere-api:${SPHERE_VERSION:-2.19.2}
+    image: ghcr.io/scorelabus/sphere-api:${SPHERE_VERSION:-2.19.3}
     environment:
       ENVIRONMENT: lab
       DATABASE_TECHNOLOGY: mongoDB
@@ -44,7 +44,7 @@ services:
       retries: 30
     networks: [lab]
   sphere-client:
-    image: ghcr.io/scorelabus/sphere-client:${SPHERE_VERSION:-2.19.2}
+    image: ghcr.io/scorelabus/sphere-client:${SPHERE_VERSION:-2.19.3}
     networks: [lab]
   sphere-nginx:
     image: nginx:1.27.3-alpine
@@ -67,7 +67,7 @@ services:
     image: redis:7.4.2
     networks: [lab]
   space-server:
-    image: ghcr.io/scorelabus/space-api:${SPACE_VERSION:-1.11.0}
+    image: ghcr.io/scorelabus/space-api:${SPACE_VERSION:-2.0.0}
     environment:
       ENVIRONMENT: lab
       PRICING_TOKEN_PRIVATE_KEY_FILE: /usr/src/server/keys/pricing-token-key.pem
@@ -106,7 +106,7 @@ services:
     volumes: [./nginx/space-sphere-link.conf:/etc/nginx/conf.d/default.conf:ro]
     depends_on: [space-server, sphere-nginx]
   space-client:
-    image: ghcr.io/scorelabus/space-client:${SPACE_VERSION:-1.11.0}
+    image: ghcr.io/scorelabus/space-client:${SPACE_VERSION:-2.0.0}
     depends_on: [space-server]
     networks: [lab]
   space-nginx:
