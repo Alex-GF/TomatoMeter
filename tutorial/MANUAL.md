@@ -349,7 +349,7 @@ From now on, you make every change in the **Visual** editor. Click **Visual** at
 - [ ] The table matches the two tables above, and there is no orange dot next to *Visual*.
 - [ ] Scroll down to the two add-ons. In **Code**, check that `exportAsJson.availableFor` lists only `premium` and that `extraTimers.subscriptionConstraints.maxQuantity` is 10. In SPHERE 2.19.2 the add-on card can show all three plans even when the YAML restricts export to PREMIUM. After publication you can verify the restriction in SPACE.
 
-The plan features and daily limits match the [checkpoint file](../demo/api/resources/TomatoMeter.yml). That file uses syntax 3.0 and spells `subscriptionConstraints` as `subscriptionContraints`. If you start at checkpoint 2 or 3, SPACE therefore uses its default quantity ceiling for Extra Timers. The exercises below use no add-ons.
+The plan features and daily limits match the [checkpoint file](../demo/api/resources/TomatoMeter.yml). The exercises below use no add-ons.
 
 > 💡 **Tip:** Want to see what the Visual editor wrote? Switch to **Code**: the `plans` section now lists the features and limits of each plan.
 

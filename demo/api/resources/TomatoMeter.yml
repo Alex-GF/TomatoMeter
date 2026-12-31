@@ -118,7 +118,7 @@ addOns:
     usageLimitsExtensions:
       maxPomodoroTimers:
         value: 5
-    subscriptionContraints:
+    subscriptionConstraints:
       minQuantity: 1
       maxQuantity: 10
       quantityStep: 1
