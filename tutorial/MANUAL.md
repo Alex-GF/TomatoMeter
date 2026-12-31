@@ -31,7 +31,7 @@ Then: [Wrap-up](#wrap-up) · [Troubleshooting](#troubleshooting)
 | **Full solution** | [`tutorial/solution`](solution) |
 | **Reset SPHERE and SPACE** to the start of Part 1, 2 or 3 (your code is kept) | `npm run tutorial:1` · `tutorial:2` · `tutorial:3` |
 | **Restore the starter code** | `git checkout -- tutorial/tomatometer` |
-| **Stop the lab and delete its data** | `npm run down` |
+| **Stop the lab and remove its application data** | `npm run down` |
 
 </details>
 
@@ -62,6 +62,9 @@ Then: [Wrap-up](#wrap-up) · [Troubleshooting](#troubleshooting)
 - **Git** and a code editor (VS Code or similar).
 - Ports `5401`, `5402` and `5403` free.
 
+> [!WARNING]
+> Use a private development machine. The demo credentials are public. Before starting, check `docker compose ls -a` and `docker volume ls`. Every checkpoint resets the same `tomatometer-lab` project, even from another clone. If it contains work you need, use a separate Docker engine.
+
 ### 0.2 Get the code and start the lab
 
 ```bash
@@ -87,7 +90,7 @@ Laboratory ready (stage: empty): SPHERE and SPACE only contain the tomato_demo u
   Credentials  tomato_demo / tomato-demo  (SPHERE and SPACE)
 ```
 
-**Leave this terminal open.** It keeps showing TomatoMeter's logs (`[api]` for the backend, `[web]` for the frontend), and you will need them in Part 3. `Ctrl+C` only stops following the logs; the lab keeps running.
+Wait for Vite and the TomatoMeter API to finish starting. **Leave this terminal open.** It keeps showing TomatoMeter's logs (`[api]` for the backend, `[web]` for the frontend), and you will need them in Part 3. `Ctrl+C` only stops following the logs; the lab keeps running.
 
 > 💡 **Tip:** Optional: for autocompletion in your editor, run `npm install` inside `tutorial/tomatometer`. TomatoMeter itself runs inside Docker and does not need it.
 
@@ -131,7 +134,7 @@ Laboratory ready (stage: empty): SPHERE and SPACE only contain the tomato_demo u
 
 ### 1.1 Log in
 
-Open SPHERE at <http://localhost:5402>, click **LOGIN** and sign in as `tomato_demo` / `tomato-demo`.
+Open SPHERE at <http://localhost:5402>, click **Log in** and sign in as `tomato_demo` / `tomato-demo`.
 
 <details>
 <summary>📸 Screenshot</summary>
@@ -144,7 +147,7 @@ Open SPHERE at <http://localhost:5402>, click **LOGIN** and sign in as `tomato_d
 
 1. On your workspace, click **Pricing Editor** under *Quick Actions*.
 2. The editor opens in **Code** mode with an example pricing (PetClinic): YAML on the left, live preview on the right.
-3. Click **File → Clear** to start from an empty document.
+3. Click **File → Clear**, then select all the text in the code pane. Clear may leave a starter template. Replace it with the YAML in step 1.3.
 
 > ℹ️ **Note:** The editor has two modes, switched at the top: **Code**, where you write the YAML, and **Visual**, where you edit the pricing as a table. You will use both.
 
@@ -167,7 +170,7 @@ Open SPHERE at <http://localhost:5402>, click **LOGIN** and sign in as `tomato_d
 
 ### 1.3 Declare the building blocks
 
-Copy the YAML below (open the block, then use the copy button at its top right) and paste it into the empty editor. It declares everything your plans are built from:
+Copy the YAML below (open the block, then use the copy button at its top right) and paste it over the selected text in the editor. It declares everything your plans are built from:
 
 | Building block | What is in it |
 |---|---|
@@ -175,7 +178,7 @@ Copy the YAML below (open the block, then use the copy button at its top right) 
 | **9 features** | `pomodoroTimer`, `soundNotifications`, `basicAnalytics`, `motivationalQuotes`, `dailySummary`, `darkMode`, `customPomodoroDuration`, `advancedAnalytics`, `exportDataToJson` |
 | **1 usage limit** | `maxPomodoroTimers`: 3 timers per day by default |
 | **3 plans** | `basic` ($0), `advanced` ($3.99), `premium` ($9.99), with no features assigned yet |
-| **2 add-ons** | `extraTimers` (+5 timers/day per unit) and `exportAsJson` (premium only) |
+| **2 add-ons** | `extraTimers` (+5 timers/day per unit, up to 10 units) and `exportAsJson` (premium only) |
 
 <details>
 <summary><b>📄 TomatoMeter pricing YAML</b> (click to expand and copy)</summary>
@@ -275,6 +278,10 @@ addOns:
     description: 5 extra pomodoro timers per day for each unit
     price: 1.00
     unit: month
+    subscriptionConstraints:
+      minQuantity: 1
+      maxQuantity: 10
+      quantityStep: 1
     usageLimitsExtensions:
       maxPomodoroTimers:
         value: 5
@@ -340,9 +347,9 @@ From now on, you make every change in the **Visual** editor. Click **Visual** at
 **✅ Check**
 
 - [ ] The table matches the two tables above, and there is no orange dot next to *Visual*.
-- [ ] Scrolling down, you see the two add-ons. *Export As Json* is only available for **premium** and unlocks *Export Data To Json*.
+- [ ] Scroll down to the two add-ons. In **Code**, check that `exportAsJson.availableFor` lists only `premium` and that `extraTimers.subscriptionConstraints.maxQuantity` is 10. In SPHERE 2.19.2 the add-on card can show all three plans even when the YAML restricts export to PREMIUM. After publication you can verify the restriction in SPACE.
 
-The pricing now matches the [target pricing](../demo/api/resources/TomatoMeter.yml).
+The plan features and daily limits match the [checkpoint file](../demo/api/resources/TomatoMeter.yml). That file uses syntax 3.0 and spells `subscriptionConstraints` as `subscriptionContraints`. If you start at checkpoint 2 or 3, SPACE therefore uses its default quantity ceiling for Extra Timers. The exercises below use no add-ons.
 
 > 💡 **Tip:** Want to see what the Visual editor wrote? Switch to **Code**: the `plans` section now lists the features and limits of each plan.
 
@@ -382,7 +389,7 @@ Click **Publish to SPHERE**, fill in the dialog and click **Publish**:
 | Pricing name | `TomatoMeter` |
 | Visibility | **Public**. This lets SPACE synchronize without a SPHERE API key. |
 
-SPHERE opens the page of your pricing, version **1.0.0**.
+Wait for **Saved in SPHERE**, then click **Open pricing** to view version **1.0.0**.
 
 <details>
 <summary>📸 Screenshots</summary>
@@ -454,7 +461,7 @@ Go to **Services**, click **Add service** and fill in the dialog:
 | SPHERE permanent link | Paste the link from step 1.6, then click **Check pricing**. SPACE shows *TomatoMeter* and *1 accessible version*. |
 | Which version should SPACE use? | **Latest accessible version** |
 | Which contracts should use it? | **All contracts** so the demo user also receives future updates. |
-| Check for new versions | **Every minute** |
+| Check for new versions | **Every minute** (change the default of **Every 5 minutes**) |
 
 Check that **Target pricing version** is **1.0.0**, click **Link service**, then open the new **tomatometer** service.
 
@@ -488,7 +495,10 @@ Check that **Target pricing version** is **1.0.0**, click **Link service**, then
    VITE_SPACE_API_KEY=org_…
    ```
 
-3. Save the file. TomatoMeter reloads by itself; there is nothing to restart.
+3. Save the file. TomatoMeter reloads automatically.
+
+> [!WARNING]
+> This local exercise exposes the organization key to the browser. In a production app, keep the key on the backend and give the browser only the signed pricing token for the authenticated user.
 
 > ⚠️ **Warning:** It's normal that TomatoMeter's Pricing page still says it is not connected. The code does not "talk" to SPACE yet: that is Part 3.
 
@@ -522,7 +532,7 @@ Everything else is already in place: the screens for locked features, the Pricin
 
 | Idea | In short |
 |---|---|
-| **Feature ids** | `<saas name in lowercase>-<feature name>`, e.g. `tomatometer-pomodoroTimer`, `tomatometer-dailySummary`, `tomatometer-maxPomodoroTimers`. |
+| **Feature and usage limit IDs** | Prefix each name with the service ID and a hyphen. The features are `tomatometer-pomodoroTimer` and `tomatometer-dailySummary`. The usage limit is `tomatometer-maxPomodoroTimers`. |
 | **Pricing token** | The frontend never asks SPACE about each feature. It loads a signed snapshot with the evaluation of every feature for the user. The `<Feature>` component reads it and re-renders whenever the token changes. |
 
 ### Your roadmap
@@ -655,7 +665,7 @@ const spaceClient = useSpaceClient();
 await spaceClient.setUserId(USER_ID);
 ```
 
-Add `spaceClient` to the dependencies of the `useCallback`, and import the hook:
+Change the dependency list of `refresh` to `[axiosInstance, spaceClient]`. The starter already imports the hook. Keep just one copy of this line:
 
 ```tsx
 import { useSpaceClient } from 'space-react-client';
@@ -666,7 +676,7 @@ import { useSpaceClient } from 'space-react-client';
 <details>
 <summary>🔍 Why? When does the token get refreshed?</summary>
 
-`refresh()` already runs when the app loads, when the tab gets the focus back, after every pomodoro and after every plan change, so the token stays up to date.
+`refresh()` already runs when the app loads, when the tab becomes visible again, after every pomodoro and after every plan change, so the token stays up to date.
 
 </details>
 
@@ -716,14 +726,14 @@ useEffect(() => {
 
 Hiding a button is not enough: the backend must refuse the request too. Before saving a pomodoro session:
 
-1. Evaluate `tomatometer-pomodoroTimer` to check whether the user can start one.
+1. Evaluate `tomatometer-pomodoroTimer` when the timer ends or the user clicks **Stop**, before saving the session.
 2. If they can, consume one unit of `tomatometer-maxPomodoroTimers`.
 3. If they cannot, reply with **403** and do not save the session.
 
 Steps 1 and 2 are a single call to `spaceClient.features.evaluate()`, which answers `{ eval, limit, used, error }`:
 
 ```ts
-spaceClient.features.evaluate(userId, featureId, { 'tomatometer-maxPomodoroTimers': 1 })
+spaceClient.features.evaluate(userId, featureId, { 'tomatometer-maxPomodoroTimers': 1 }, { server: true })
 ```
 
 <details>
@@ -805,7 +815,7 @@ Wrap the timer controls (the `<div>` with *Start*, *Stop* and *Reset*) in `<Feat
 </Feature>
 ```
 
-Add `Default`, `Feature` and `On` to the imports from `space-react-client`.
+The starter already imports `Default`, `Feature` and `On` from `space-react-client`.
 
 </details>
 
@@ -848,7 +858,9 @@ Add `Default`, `Feature` and `On` to the imports from `space-react-client`.
 
 📄 **File:** [`src/pages/daily-summary/daily-summary.tsx`](tomatometer/src/pages/daily-summary/daily-summary.tsx)
 
-Wrap the summary in `<Feature id="tomatometer-dailySummary">`, from `space-react-client`:
+This exercise controls what the page displays. A production app must also authorize requests to the summary endpoint. The demo uses simulated data for that endpoint.
+
+Wrap the summary in `<Feature id="tomatometer-dailySummary">` from `space-react-client`. Keep the text inside `UpgradeRequired` because its `children` prop is required.
 
 - `<On>`: the existing `<DailySummaryList />`.
 - `<Default>`: the ready-made `<UpgradeRequired plan="ADVANCED">unlock your daily pomodoro summary!</UpgradeRequired>`.
@@ -898,7 +910,7 @@ export default DailySummaryPage;
 
 ### Upgrade the plan
 
-Go to **Pricing** and click **Select ADVANCED** under the comparison table. The sidebar now shows the ADVANCED plan, the Daily Summary unlocks and the timer is available again (10 pomodoros per day).
+Go to **Pricing** and click **Select ADVANCED** under the comparison table. The sidebar now shows the ADVANCED plan, the Daily Summary unlocks and the timer is available again. The three sessions still count, leaving seven out of ten.
 
 <details>
 <summary>📸 Screenshots</summary>
@@ -987,18 +999,20 @@ Click **Publish to SPHERE**. The dialog selects **New version** of TomatoMeter. 
 
 </details>
 
+Wait for **Saved in SPHERE**. You can click **Open pricing** to check that both versions are listed.
+
 ### 4.4 Watch TomatoMeter
 
 Go back to the TomatoMeter tab and **do not reload it**.
 
-> ❗ **Important:** Within a minute, SPACE detects version 1.1.0, migrates the user's contract and notifies TomatoMeter. The Daily Summary unlocks by itself, and the timeline at the top records a *provider event*.
+> ❗ **Important:** SPACE checks once a minute. When it detects version 1.1.0, it migrates the user's contract and notifies TomatoMeter. Allow time for processing after the check. The Daily Summary unlocks by itself, and the timeline at the top records a *provider event*.
 
 Then open **Pomodoro Timer**: the controls are back, because BASIC now allows 5 pomodoros per day and you have used 3. Your usage was kept during the migration.
 
 <details>
 <summary>🔍 The timer is still locked?</summary>
 
-If you ran more than 5 pomodoros while on ADVANCED, the timer stays locked: that is the new limit at work.
+If you have already used five or more pomodoros in this period across BASIC and ADVANCED, the timer stays locked: that is the new limit at work.
 
 </details>
 
@@ -1037,13 +1051,13 @@ You closed the whole cycle of **pricing-driven self-adaptation**:
 | Step | Who | What happened |
 |------|-----|---------------|
 | **Design** | You, in SPHERE | The pricing became a versioned, public artifact with a permanent link. |
-| **Operation** | SPACE | It follows that link, imports every new version, migrates the contracts and notifies the apps. |
+| **Operation** | SPACE | It follows the link, applies the latest accessible version, migrates the contracts and notifies the apps. |
 | **Enforcement** | SPACE & TomatoMeter | The backend evaluates features and consumes usage in SPACE (B2); the frontend renders from the pricing token (F2, F4, F5), also generated by SPACE. |
 | **Adaptation** | TomatoMeter | On `pricing_actived` it renews the token and re-renders (F3): the new pricing took effect without a code change or a redeploy. |
 
 **Keep experimenting:** lower a limit, move `darkMode` to BASIC, or remove a feature from a plan, and publish new versions.
 
-When you are done, stop the lab and delete its data:
+When you are done, press Ctrl+C to stop following the logs. Run the following command from the repository root to remove the containers and the four named volumes for SPHERE, SPACE and the lab configuration. Your code, the local `.env` file and the two dependency caches remain. Docker may also retain anonymous volumes.
 
 ```bash
 npm run down
@@ -1113,7 +1127,7 @@ The pricing token is not loaded: check [F1](#f1--connect-the-frontend-to-space) 
 <details>
 <summary>Nothing changes after publishing a new version</summary>
 
-Make sure the new version is **public**, wait up to a minute, and check the service page in SPACE.
+Make sure the new version is **public**, allow a full polling interval plus processing time, and check the service page in SPACE.
 
 </details>
 
